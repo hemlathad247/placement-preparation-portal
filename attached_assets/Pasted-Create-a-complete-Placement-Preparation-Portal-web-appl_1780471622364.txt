@@ -1,0 +1,93 @@
+Create a complete Placement Preparation Portal web application using Python Flask, HTML, CSS, JavaScript, and SQLite.
+
+Project Requirements:
+
+1. Home Page
+   - Attractive modern design
+   - Navigation bar
+   - Hero section with "Prepare for Placements Successfully"
+   - Features section
+   - Footer
+
+2. User Authentication
+   - Student Registration
+   - Login
+   - Logout
+   - Password validation
+   - Session management
+
+3. Dashboard
+   - Welcome user
+   - Display progress statistics
+   - Number of tests taken
+   - Average score
+   - Quick access cards
+
+4. Aptitude Section
+   - Quantitative Aptitude questions
+   - Logical Reasoning questions
+   - Verbal Ability questions
+   - Multiple choice questions
+   - Instant score calculation
+
+5. Coding Practice Section
+   - Programming questions
+   - Easy, Medium, Hard levels
+   - Show solutions and explanations
+
+6. Interview Preparation Section
+   - HR Interview Questions
+   - Technical Interview Questions
+   - Frequently Asked Questions
+
+7. Mock Test Module
+   - Timed tests
+   - Multiple choice questions
+   - Auto submit on timer completion
+   - Result page with score
+
+8. Study Materials Section
+   - Notes
+   - Important placement topics
+   - Downloadable resources
+
+9. User Profile
+   - View profile
+   - Update profile
+   - View test history
+
+10. Database
+   - SQLite database
+   - Store users
+   - Store test scores
+   - Store progress
+
+11. Admin Panel
+   - Admin login
+   - Add aptitude questions
+   - Add coding questions
+   - Add interview questions
+   - View registered students
+
+12. UI Requirements
+   - Responsive design
+   - Mobile friendly
+   - Professional placement portal theme
+   - Clean dashboard
+   - Modern cards and animations
+
+13. Project Structure
+   - Flask backend
+   - Templates folder for HTML
+   - Static folder for CSS and JavaScript
+   - SQLite database
+   - Proper comments in code
+
+14. Extra Features
+   - Search questions
+   - Dark mode toggle
+   - Leaderboard
+   - Progress charts
+   - Placement tips section
+
+Generate complete working code with all files, folder structure, database schema, and setup instructions.

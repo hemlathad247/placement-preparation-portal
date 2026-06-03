@@ -1,22 +1,34 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Placement Preparation Portal API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User profile operations
+  - name: questions
+    description: Question bank operations
+  - name: tests
+    description: Test taking operations
+  - name: materials
+    description: Study materials
+  - name: dashboard
+    description: Dashboard stats and leaderboard
+  - name: admin
+    description: Admin operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +36,834 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/profile:
+    get:
+      operationId: getProfile
+      tags: [users]
+      summary: Get user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    patch:
+      operationId: updateProfile
+      tags: [users]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/test-history:
+    get:
+      operationId: getTestHistory
+      tags: [users]
+      summary: Get user test history
+      responses:
+        "200":
+          description: Test history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TestResult"
+
+  /questions:
+    get:
+      operationId: listQuestions
+      tags: [questions]
+      summary: List questions with filters
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [quantitative, logical, verbal, coding, interview_hr, interview_technical]
+        - name: difficulty
+          in: query
+          schema:
+            type: string
+            enum: [easy, medium, hard]
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Questions list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionsPage"
+    post:
+      operationId: createQuestion
+      tags: [questions]
+      summary: Create a question (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /questions/{id}:
+    get:
+      operationId: getQuestion
+      tags: [questions]
+      summary: Get a single question with solution
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Question detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /questions/stats:
+    get:
+      operationId: getQuestionStats
+      tags: [questions]
+      summary: Question counts by category and difficulty
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionStats"
+
+  /tests/submit:
+    post:
+      operationId: submitTest
+      tags: [tests]
+      summary: Submit answers for an aptitude/mock test
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestSubmission"
+      responses:
+        "200":
+          description: Test result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestResult"
+
+  /tests/mock:
+    get:
+      operationId: getMockTest
+      tags: [tests]
+      summary: Get a set of questions for a mock test
+      parameters:
+        - name: count
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: category
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Mock test questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MockTest"
+
+  /materials:
+    get:
+      operationId: listMaterials
+      tags: [materials]
+      summary: List study materials
+      parameters:
+        - name: topic
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Materials list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Material"
+
+  /materials/{id}:
+    get:
+      operationId: getMaterial
+      tags: [materials]
+      summary: Get a study material
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Material detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Material"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get personal dashboard stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [dashboard]
+      summary: Get leaderboard (top students by score)
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent test activity feed
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /admin/students:
+    get:
+      operationId: listStudents
+      tags: [admin]
+      summary: List all registered students (admin only)
+      responses:
+        "200":
+          description: Students list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentSummary"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Admin overview stats
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    SuccessResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    RegisterInput:
+      type: object
+      required: [name, email, password, college]
+      properties:
+        name:
+          type: string
+          minLength: 2
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        college:
+          type: string
+        branch:
+          type: string
+        graduationYear:
+          type: integer
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [student, admin]
+        college:
+          type: ["string", "null"]
+        branch:
+          type: ["string", "null"]
+        graduationYear:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    UserProfile:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        college:
+          type: ["string", "null"]
+        branch:
+          type: ["string", "null"]
+        graduationYear:
+          type: ["integer", "null"]
+        bio:
+          type: ["string", "null"]
+        linkedinUrl:
+          type: ["string", "null"]
+        githubUrl:
+          type: ["string", "null"]
+        testsCount:
+          type: integer
+        averageScore:
+          type: number
+        totalPoints:
+          type: integer
+        createdAt:
+          type: string
+
+    ProfileUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        college:
+          type: string
+        branch:
+          type: string
+        graduationYear:
+          type: integer
+        bio:
+          type: string
+        linkedinUrl:
+          type: string
+        githubUrl:
+          type: string
+
+    Question:
+      type: object
+      required: [id, text, category, difficulty, options, correctAnswer]
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        category:
+          type: string
+        difficulty:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctAnswer:
+          type: integer
+        explanation:
+          type: ["string", "null"]
+        topic:
+          type: ["string", "null"]
+        tags:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    QuestionInput:
+      type: object
+      required: [text, category, difficulty, options, correctAnswer]
+      properties:
+        text:
+          type: string
+        category:
+          type: string
+          enum: [quantitative, logical, verbal, coding, interview_hr, interview_technical]
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        options:
+          type: array
+          items:
+            type: string
+        correctAnswer:
+          type: integer
+        explanation:
+          type: string
+        topic:
+          type: string
+        tags:
+          type: string
+
+    QuestionsPage:
+      type: object
+      required: [questions, total]
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+        total:
+          type: integer
+
+    QuestionStats:
+      type: object
+      required: [byCategory, byDifficulty, total]
+      properties:
+        total:
+          type: integer
+        byCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+        byDifficulty:
+          type: array
+          items:
+            $ref: "#/components/schemas/DifficultyCount"
+
+    CategoryCount:
+      type: object
+      required: [category, count]
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+
+    DifficultyCount:
+      type: object
+      required: [difficulty, count]
+      properties:
+        difficulty:
+          type: string
+        count:
+          type: integer
+
+    TestSubmission:
+      type: object
+      required: [category, answers]
+      properties:
+        category:
+          type: string
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Answer"
+        timeTaken:
+          type: integer
+
+    Answer:
+      type: object
+      required: [questionId, selectedOption]
+      properties:
+        questionId:
+          type: integer
+        selectedOption:
+          type: integer
+
+    TestResult:
+      type: object
+      required: [id, category, score, totalQuestions, correctAnswers, timeTaken, createdAt]
+      properties:
+        id:
+          type: integer
+        category:
+          type: string
+        score:
+          type: number
+        totalQuestions:
+          type: integer
+        correctAnswers:
+          type: integer
+        timeTaken:
+          type: integer
+        feedback:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionFeedback"
+        createdAt:
+          type: string
+
+    QuestionFeedback:
+      type: object
+      required: [questionId, isCorrect, selectedOption, correctAnswer]
+      properties:
+        questionId:
+          type: integer
+        isCorrect:
+          type: boolean
+        selectedOption:
+          type: integer
+        correctAnswer:
+          type: integer
+        explanation:
+          type: ["string", "null"]
+
+    MockTest:
+      type: object
+      required: [id, questions, durationMinutes]
+      properties:
+        id:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+        durationMinutes:
+          type: integer
+        category:
+          type: ["string", "null"]
+
+    Material:
+      type: object
+      required: [id, title, topic, type, content]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        topic:
+          type: string
+        type:
+          type: string
+          enum: [notes, tips, cheatsheet, guide]
+        content:
+          type: string
+        tags:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    DashboardStats:
+      type: object
+      required: [testsCount, averageScore, totalPoints, rank, categoryBreakdown, recentScores]
+      properties:
+        testsCount:
+          type: integer
+        averageScore:
+          type: number
+        totalPoints:
+          type: integer
+        rank:
+          type: integer
+        categoryBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryScore"
+        recentScores:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScorePoint"
+        streak:
+          type: integer
+
+    CategoryScore:
+      type: object
+      required: [category, averageScore, testsCount]
+      properties:
+        category:
+          type: string
+        averageScore:
+          type: number
+        testsCount:
+          type: integer
+
+    ScorePoint:
+      type: object
+      required: [date, score, category]
+      properties:
+        date:
+          type: string
+        score:
+          type: number
+        category:
+          type: string
+
+    LeaderboardEntry:
+      type: object
+      required: [rank, userId, name, college, totalPoints, averageScore, testsCount]
+      properties:
+        rank:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        college:
+          type: ["string", "null"]
+        totalPoints:
+          type: integer
+        averageScore:
+          type: number
+        testsCount:
+          type: integer
+
+    ActivityItem:
+      type: object
+      required: [id, userId, userName, category, score, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: string
+        category:
+          type: string
+        score:
+          type: number
+        totalQuestions:
+          type: integer
+        correctAnswers:
+          type: integer
+        createdAt:
+          type: string
+
+    StudentSummary:
+      type: object
+      required: [id, name, email, college, testsCount, averageScore, totalPoints, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        college:
+          type: ["string", "null"]
+        branch:
+          type: ["string", "null"]
+        testsCount:
+          type: integer
+        averageScore:
+          type: number
+        totalPoints:
+          type: integer
+        createdAt:
+          type: string
+
+    AdminStats:
+      type: object
+      required: [totalStudents, totalQuestions, totalTests, avgScoreAllTime]
+      properties:
+        totalStudents:
+          type: integer
+        totalQuestions:
+          type: integer
+        totalTests:
+          type: integer
+        avgScoreAllTime:
+          type: number
+        studentsThisWeek:
+          type: integer
+        testsThisWeek:
+          type: integer
